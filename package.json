@@ -1,0 +1,20 @@
+{
+  "name": "elvi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Elvi — a MERN (MongoDB, Express, React, Node) app to track every movie, show and anime you have watched, with a public profile page.",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "db": "bash scripts/mongo.sh start",
+    "db:stop": "bash scripts/mongo.sh stop",
+    "db:status": "bash scripts/mongo.sh status",
+    "server": "npm run start --prefix server",
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server",
+    "build": "npm run build --prefix client",
+    "dev": "node scripts/dev.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
