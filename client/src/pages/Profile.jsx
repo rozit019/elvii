@@ -628,7 +628,11 @@ export default function Profile() {
             label="Average rating"
             value={avgRating ?? "—"}
             sub={
-              avgRating ? "across everything rated" : "rate a title to see this"
+              avgRating
+                ? "across everything rated"
+                : isOwn
+                  ? "rate a title to see this"
+                  : `${displayName} hasn't rated anything yet`
             }
           />
           <StatCard
@@ -641,7 +645,11 @@ export default function Profile() {
             icon="heart"
             label="Favourites"
             value={favCount}
-            sub="titles you loved most"
+            sub={
+              isOwn
+                ? "titles you loved most"
+                : `titles ${displayName} loved most`
+            }
           />
         </div>
 
@@ -694,7 +702,11 @@ export default function Profile() {
             {favorites.length > 0 && (
               <Section
                 title="Favourites"
-                sub="The titles closest to your heart"
+                sub={
+                  isOwn
+                    ? "The titles closest to your heart"
+                    : `The titles closest to ${displayName}’s heart`
+                }
                 icon="heart"
               >
                 <div className="featured-grid">
@@ -713,7 +725,11 @@ export default function Profile() {
             {topRated.length > 0 && (
               <Section
                 title="Top rated"
-                sub="Your highest scores so far"
+                sub={
+                  isOwn
+                    ? "Your highest scores so far"
+                    : `${displayName}'s highest scores so far`
+                }
                 icon="star"
               >
                 <div className="featured-grid">
@@ -732,7 +748,11 @@ export default function Profile() {
             <div className="profile-two-col">
               <Section
                 title="Recently watched"
-                sub="Newest completed titles in your vault"
+                sub={
+                  isOwn
+                    ? "Newest completed titles in your vault"
+                    : `Newest completed titles in ${displayName}'s vault`
+                }
                 icon="clock"
                 className="flush-top"
                 right={
@@ -871,8 +891,10 @@ export default function Profile() {
                 {genreBreakdown.length > 0 && (
                   <div className="panel">
                     <div className="panel-title">
-                      <Icon name="arrow-trend-up" size={14} /> Genres you
-                      gravitate to
+                      <Icon name="arrow-trend-up" size={14} />{" "}
+                      {isOwn
+                        ? "Genres you gravitate to"
+                        : `Genres ${displayName} gravitates to`}
                     </div>
                     <div className="genre-breakdown">
                       {genreBreakdown.map((g) => (
@@ -942,8 +964,12 @@ export default function Profile() {
                   <input
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="Filter your vault…"
-                    aria-label="Filter your vault"
+                    placeholder={
+                      isOwn
+                        ? "Filter your vault…"
+                        : `Filter ${displayName}'s vault…`
+                    }
+                    aria-label="Filter the vault"
                   />
                   {q && (
                     <button
@@ -1071,7 +1097,7 @@ export default function Profile() {
             </section>
 
             {/* ══════════════════ recommendations, tied to this vault ══════════════════ */}
-            {recs?.items?.length > 0 && (
+            {isOwn && recs?.items?.length > 0 && (
               <section className="section profile-recs">
                 <div className="section-head">
                   <div>
