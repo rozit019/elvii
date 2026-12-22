@@ -906,20 +906,99 @@ img {
 
 .mobile-menu {
   display: none;
+  flex-direction: column;
   position: fixed;
   inset: var(--nav-h) 0 auto 0;
-  z-index: 55;
+  z-index: 80;
+  max-height: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #fff;
   border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  padding: 14px 18px 16px;
-  flex-direction: column;
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 20px 44px -22px rgba(15, 23, 42, 0.32);
+  padding: 12px 14px 16px;
   gap: 2px;
 }
 
+@media (max-width: 860px) {
+  .mobile-menu.open {
+    display: flex;
+  }
+}
+
 .mobile-menu .nav-link {
-  padding: 12px 10px;
-  font-size: 15px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+  border-radius: 11px;
+}
+
+.mobile-menu .nav-link.active {
+  background: var(--surface-2);
+}
+
+/* everything in the drawer is a slim row — no big pill buttons */
+.mobile-menu > .btn {
+  width: 100%;
+  margin-top: 0;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.mobile-menu > .btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.mobile-menu > .btn-ghost:hover {
+  background: var(--surface-2);
+}
+
+.mobile-menu > .btn-primary {
+  background: var(--ink);
+  font-weight: 600;
+}
+
+.mobile-menu > .btn-primary:hover {
+  background: var(--ink-hover);
+}
+
+.mobile-menu .suggest-hero .suggest-form {
+  height: 42px;
+  padding: 0 6px 0 13px;
+  gap: 9px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.mobile-menu .suggest-hero .suggest-form > .fi {
+  font-size: 17px !important;
+}
+
+.mobile-menu .suggest-hero .suggest-form input {
+  font-size: 14px;
+}
+
+.mobile-menu .suggest-hero .suggest-form .btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  gap: 0;
+  border-radius: 10px;
+}
+
+.mobile-menu .mobile-menu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 4px;
 }
 
 /* ---------------------------------- buttons ---------------------------------- */
