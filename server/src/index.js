@@ -34,6 +34,15 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// Ultra-cheap keep-alive endpoint for uptime pingers / cron jobs: 2 bytes, plain
+// text, no DB access, and never cached — so the response can never be "too large".
+// Available at both /api/ping and /ping so any pinger URL variant works.
+const ping = (_req, res) => {
+  res.set("Cache-Control", "no-store").type("text/plain").send("ok");
+};
+app.get("/api/ping", ping);
+app.get("/ping", ping);
+
 // If MongoDB is unreachable, answer 503 instead of letting requests hang or 500.
 app.use("/api", (req, res, next) => {
   if (req.path === "/health") return next();
@@ -82,14 +91,12 @@ app.use((err, _req, res, _next) => {
   }
   const status = err instanceof UpstreamError ? err.status : err.status || 500;
   if (status >= 500) console.error("[error]", err.message);
-  res
-    .status(status)
-    .json({
-      message:
-        status >= 500 && !(err instanceof UpstreamError)
-          ? "Something went wrong on our side"
-          : err.message,
-    });
+  res.status(status).json({
+    message:
+      status >= 500 && !(err instanceof UpstreamError)
+        ? "Something went wrong on our side"
+        : err.message,
+  });
 });
 
 // A dropped DB socket or a stray rejected promise must never take the API down.
@@ -98,6 +105,18 @@ process.on("unhandledRejection", (reason) => {
 });
 
 async function start() {
+  // Bind the HTTP server first so /ping and /api/health answer even when
+  // MongoDB is slow, paused or unreachable (Render's health check, cron pingers
+  // and the keep-alive job all depend on that). DB routes still answer 503 via
+  // the middleware above until the connection comes up.
+  await new Promise((resolve, reject) => {
+    const server = app.listen(config.port, "0.0.0.0", () => {
+      console.log(`✓ Elvi API listening on http://0.0.0.0:${config.port}`);
+      resolve();
+    });
+    server.on("error", reject);
+  });
+
   try {
     await connectDB();
   } catch (err) {
@@ -131,11 +150,11 @@ async function start() {
         "     and restart. To run a local mongod instead: `npm run db` from the project root.",
       );
     }
-    process.exit(1);
+    // Stay up: the driver keeps retrying, /api/health shows db: disconnected,
+    // and data routes answer 503 with a readable message.
+    process.exitCode = 1;
+    setTimeout(() => process.exit(1), 30000).unref();
   }
-  app.listen(config.port, "0.0.0.0", () => {
-    console.log(`✓ Elvi API listening on http://0.0.0.0:${config.port}`);
-  });
 }
 
 start();
